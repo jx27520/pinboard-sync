@@ -45,6 +45,17 @@ class PinboardTests(unittest.TestCase):
             self.assertEqual(args[args.index("--download-archive") + 1], str(archive.resolve()))
             self.assertEqual(archive.read_bytes(), b"existing data")
 
+    def test_brew_uses_path_executable(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(pinboard.shutil, "which", return_value="/opt/homebrew/bin/gallery-dl"), patch.object(pinboard.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(pinboard.main([URL, "--brew", "--output", tmp]), 0)
+            self.assertEqual(run.call_args.args[0][0], "/opt/homebrew/bin/gallery-dl")
+            self.assertNotIn("--cookies-from-browser", run.call_args.args[0])
+
+    def test_brew_missing_executable(self):
+        with patch.object(pinboard.shutil, "which", return_value=None), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+            pinboard.main([URL, "--brew"])
+        self.assertEqual(exc.exception.code, 2)
+
     def test_failure_propagated(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(pinboard.subprocess, "run", return_value=subprocess.CompletedProcess([], 4)), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(pinboard.main([URL, "--output", tmp]), 4)

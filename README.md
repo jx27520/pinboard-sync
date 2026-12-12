@@ -1,5 +1,7 @@
 # Pinboard Sync
 
+English | [简体中文](README.zh-CN.md)
+
 **Paste a Pinterest board URL. Keep your inspiration offline.**
 
 A small, local-first Bash/Python wrapper around [gallery-dl](https://github.com/mikf/gallery-dl) for saving Pinterest board images and fetching new Pins on demand. Designed for macOS; Linux may also work but is not tested. No API keys, no cloud account, no background daemon.
@@ -30,6 +32,27 @@ Images go to:
 
 Repeat the same command whenever you add Pins. The SQLite archive tells gallery-dl to skip previously downloaded items. Each board has its own folder/history by default. Keep that history file: removing an image does not remove its archive record. This is ID-based deduplication, not visual similarity detection; identical pictures saved as different Pins can still appear more than once. No resizing or re-encoding is performed by this wrapper; image quality depends on what Pinterest and gallery-dl provide. Board sections are included; video downloads are disabled and an image-extension filter is used. Existing photos are not actively deleted or overwritten by the wrapper.
 
+## Optional installation via Homebrew (macOS)
+
+If you prefer Homebrew, install the upstream downloader and make sure Python 3.10+ is available:
+
+```bash
+brew install gallery-dl
+python3 --version
+```
+
+If Python 3 is missing or too old, install it with `brew install python`. Then, from the project folder:
+
+```bash
+bash pinboard.sh --brew
+# Or provide the board URL directly:
+bash pinboard.sh --brew 'https://www.pinterest.com/exampleuser/design-inspiration/'
+# Optional Chrome login:
+bash pinboard.sh --brew --chrome 'https://www.pinterest.com/exampleuser/design-inspiration/'
+```
+
+`--brew` uses the `gallery-dl` executable on your PATH, bypassing the project's `.venv` and pip installation. It shares the same output and archive defaults as the Python installation route. Homebrew installs the upstream downloader, not Pinboard Sync itself. The Homebrew version can differ from the pinned PyPI version; live compatibility is not guaranteed. Update with `brew upgrade gallery-dl`. See [Homebrew Formulae](https://formulae.brew.sh/formula/gallery-dl).
+
 ## Optional: use your existing Chrome session
 
 Public boards can still require authentication. If you see `NotFoundError`, first verify the full Board URL and confirm you can open it in Chrome. If necessary, explicitly opt in to local Chrome cookie access:
@@ -52,11 +75,13 @@ To reuse an existing download folder and archive, supply both `--output` and `--
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -v
+# If test files are stored under tests/ instead:
+# python3 -m unittest discover -s tests -v
 bash -n pinboard.sh
 ```
 
-Unit tests use a mocked downloader; they do not contact Pinterest. The upstream downloader interface is pinned to 1.32.22. Live Pinterest behavior and macOS permissions must be tested on the user's own machine; no guarantee of complete downloads. If the upstream extractor breaks, review and update the dependency pin and test again. A successful exit is not proof that every image was available.
+Unit tests use a mocked downloader; they do not contact Pinterest. The default PyPI installation pins the upstream downloader to 1.32.22; the optional Homebrew route uses the version on PATH. Live Pinterest behavior and macOS permissions must be tested on the user's own machine; no guarantee of complete downloads. If the upstream extractor breaks, review and update the dependency pin and test again. A successful exit is not proof that every image was available.
 
 ## Responsible use
 
